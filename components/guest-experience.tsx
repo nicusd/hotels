@@ -69,7 +69,10 @@ function BrandMark({ small = false }: { small?: boolean }) {
 }
 
 function Header({ guest, hotelName, city }: { guest: GuestContext; hotelName?: string; city?: string }) {
-return <header className="hotel-header"><div className="hotel-header-inner flex w-full items-center justify-center"><div className="inline-flex min-w-0 items-center gap-3"><img className="block shrink-0 object-cover scale-[1.08] bg-transparent border-0 shadow-none p-0 rounded-full overflow-hidden mix-blend-multiply" style={{ width: 'clamp(42px, calc((100vw - 390px) * 999), 54px)', height: 'clamp(42px, calc((100vw - 390px) * 999), 54px)' }} src="/hotel-app-icon.png" alt="" aria-hidden="true" /><div className="flex min-w-0 items-center gap-2"><p className="truncate font-serif text-[17px] font-semibold leading-tight text-primary sm:text-xl">{hotelName || guest.hotelName}</p><p className="flex shrink-0 items-center gap-1 text-[13px] font-medium leading-tight text-primary"><MapPin size={14} fill="currentColor" />{city || guest.city}</p></div></div></div><div className="camera-strip"><span className="text-base font-semibold">Camera {guest.roomNumber}</span><span aria-hidden="true">·</span><span className="text-base font-semibold">{guest.name}</span></div></header>function BottomNav({ view, onNavigate, unread }: { view: View; onNavigate: (view: View) => void; unread: number }) {
+return <header className="hotel-header"><div className="hotel-header-inner flex w-full items-center justify-center"><div className="inline-flex min-w-0 items-center gap-3"><img className="block shrink-0 object-cover scale-[1.08] bg-transparent border-0 shadow-none p-0 rounded-full overflow-hidden mix-blend-multiply" style={{ width: 'clamp(42px, calc((100vw - 390px) * 999), 54px)', height: 'clamp(42px, calc((100vw - 390px) * 999), 54px)' }} src="/hotel-app-icon.png" alt="" aria-hidden="true" /><div className="flex min-w-0 items-center gap-2"><p className="truncate font-serif text-[17px] font-semibold leading-tight text-primary sm:text-xl">{hotelName || guest.hotelName}</p><p className="flex shrink-0 items-center gap-1 text-[13px] font-medium leading-tight text-primary"><MapPin size={14} fill="currentColor" />{city || guest.city}</p></div></div></div><div className="camera-strip"><span className="text-base font-semibold">Camera {guest.roomNumber}</span><span aria-hidden="true">·</span><span className="text-base font-semibold">{guest.name}</span></div></header>
+}
+
+function BottomNav({ view, onNavigate, unread }: { view: View; onNavigate: (view: View) => void; unread: number }) {
   return <nav className="hotel-bottom shrink-0 w-[calc(100%-32px)] mx-4 mb-3 sm:mb-4 sticky bottom-0 rounded-2xl overflow-hidden bg-[#fdf6e7] border border-[#e5c98b]" aria-label="Navigazione principale"><div className="hotel-bottom-inner"><button className={`bottom-link w-full min-w-0 px-1 text-center ${view === 'home' ? 'active' : ''}`} onClick={() => onNavigate('home')}><House /><span className="text-[10px] leading-tight text-center">HOME</span></button><button className={`bottom-link w-full min-w-0 px-1 text-center ${view === 'qrs' ? 'active' : ''}`} onClick={() => onNavigate('qrs')}><QrCode /><span className="text-[10px] leading-tight text-center">I MIEI QR</span></button><button className={`bottom-link w-full min-w-0 px-1 text-center ${view === 'messages' ? 'active' : ''}`} onClick={() => onNavigate('messages')}><span className="relative"><Mail />{unread > 0 && <span className="absolute -right-2 -top-1 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] leading-4 text-accent-foreground">{unread > 9 ? '9+' : unread}</span>}</span><span className="text-[10px] leading-tight text-center">MESSAGGI</span></button></div></nav>
 }
 
@@ -117,18 +120,7 @@ export function GuestExperience() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [view, scannerOpen, setView])
 
-    window.addEventListener('popstate', onPopState)
-    return () => window.removeEventListener('popstate', onPopState)
-  }, [scannerOpen, setView])
 
-  useEffect(() => {
-    const current = window.history.state?.view
-    if (view === 'home' && !current) {
-      window.history.replaceState({ view: 'home' }, '')
-    } else if (current !== view) {
-      window.history.pushState({ view }, '')
-    }
-  }, [view])
 
   const guestId = guest?.id
   const roomId = guest?.roomId
