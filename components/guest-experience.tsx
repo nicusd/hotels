@@ -105,15 +105,17 @@ export function GuestExperience() {
   const [authorizedRoom, setAuthorizedRoom] = useState('')
   const [consentRoomDraft, setConsentRoomDraft] = useState('')
   useEffect(() => {
-    const onPopState = () => {
-      if (scannerOpen) {
-        setScannerOpen(false)
-        setScanError('')
-        return
-      }
-      const next = window.history.state?.view || 'home'
-      setView(next)
+    const target = `#${view}`
+    if (window.location.hash !== target) window.location.hash = target
+
+    const onHash = () => {
+      if (scannerOpen) return setScannerOpen(false), setScanError('')
+      const v = window.location.hash.slice(1)
+      setView((['home', 'qrs', 'messages', 'inside', 'outside', 'info', 'assistance'].includes(v) ? v : 'home') as any)
     }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [view, scannerOpen, setView])
 
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
