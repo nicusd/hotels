@@ -104,6 +104,29 @@ export function GuestExperience() {
   const [chatRecipient, setChatRecipient] = useState<ChatRecipient>('reception')
   const [authorizedRoom, setAuthorizedRoom] = useState('')
   const [consentRoomDraft, setConsentRoomDraft] = useState('')
+  useEffect(() => {
+    const onPopState = () => {
+      if (scannerOpen) {
+        setScannerOpen(false)
+        setScanError('')
+        return
+      }
+      const next = window.history.state?.view || 'home'
+      setView(next)
+    }
+
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [scannerOpen, setView])
+
+  useEffect(() => {
+    const current = window.history.state?.view
+    if (view === 'home' && !current) {
+      window.history.replaceState({ view: 'home' }, '')
+    } else if (current !== view) {
+      window.history.pushState({ view }, '')
+    }
+  }, [view])
 
   const guestId = guest?.id
   const roomId = guest?.roomId
