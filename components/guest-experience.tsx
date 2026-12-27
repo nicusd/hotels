@@ -26,7 +26,17 @@ const INSTALL_CHOICE_KEY = 'riviera-belvedere-install-choice'
 const GUEST_REGISTRY_KEY = 'riviera-belvedere-guest-registry'
 const DEMO_MESSAGES_KEY = 'riviera-belvedere-demo-messages'
 const ROOM_CONSENTS_KEY = 'riviera-belvedere-room-consents'
-const fallbackSettings = { taxi_number: '', wifi_name: '', wifi_password: '', breakfast_hours: '', meal_hours: '', checkin_hours: '', checkout_hours: '', welcome_title: "Benvenuti all'Hotel Riviera Belvedere", welcome_subtitle: 'Siamo felici di averti con noi. Buona permanenza!' }
+const fallbackSettings = {
+  taxi_number: '',
+  wifi_name: 'RivieraBelvedere_Guest',
+  wifi_password: 'Hotel2026!Mare',
+  breakfast_hours: '07:30 – 10:00',
+  meal_hours: 'Pranzo 12:30 – 14:00 | Cena 19:30 – 21:30',
+  checkin_hours: '14:00 – 22:00',
+  checkout_hours: 'Entro le 10:00',
+  welcome_title: "Benvenuti all'Hotel Riviera Belvedere",
+  welcome_subtitle: 'Siamo felici di averti con noi. Buona permanenza!',
+}
 const assistanceOptions = ['Cuscino aggiuntivo', 'Asciugamani', 'Pulizia camera', 'Manutenzione', 'Aria condizionata', 'Altra richiesta']
 const fmtTime = (date: string) => new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' }).format(new Date(date))
 const fmtDate = (date: string) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(date))
