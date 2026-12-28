@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { MobileShell } from '@/components/mobile-shell'
+import { linkGuestOnServer } from '@/lib/guest-link';
 
 type View = 'home' | 'inside' | 'outside' | 'info' | 'assistance' | 'messages' | 'qrs'
 type AppStage = 'loading' | 'identity' | 'install' | 'app'
@@ -79,7 +80,7 @@ function BrandMark({ small = false }: { small?: boolean }) {
 }
 
 function Header({ guest, hotelName, city }: { guest: GuestContext; hotelName?: string; city?: string }) {
-return <header className="hotel-header"><div className="hotel-header-inner flex w-full items-center justify-center"><div className="inline-flex min-w-0 items-center gap-3"><img className="block shrink-0 object-cover scale-[1.08] bg-transparent border-0 shadow-none p-0 rounded-full overflow-hidden mix-blend-multiply" style={{ width: 'clamp(42px, calc((100vw - 390px) * 999), 54px)', height: 'clamp(42px, calc((100vw - 390px) * 999), 54px)' }} src="/hotel-app-icon.png" alt="" aria-hidden="true" /><div className="flex min-w-0 flex-col items-start"><p className="font-serif text-[17px] font-semibold leading-tight text-primary sm:text-xl">{hotelName || guest.hotelName}</p><p className="flex shrink-0 items-center gap-1 text-[13px] font-medium leading-tight text-primary"><MapPin size={14} fill="currentColor" />{city || guest.city}</p></div></div></div><div className="camera-strip"><span className="text-base font-semibold">Camera {guest.roomNumber}</span><span aria-hidden="true">·</span><span className="text-base font-semibold">{guest.name}</span></div></header>
+return <header className="hotel-header"><div className="hotel-header-inner flex w-full items-center justify-center"><div className="inline-flex min-w-0 items-center gap-3"><img className="block shrink-0 object-cover scale-[1.08] bg-transparent border-0 shadow-none p-0 rounded-full overflow-hidden mix-blend-multiply" style={{ width: 'clamp(42px, calc((100vw - 390px) * 999), 54px)', height: 'clamp(42px, calc((100vw - 390px) * 999), 54px)' }} src="/hotel-app-icon.png" alt="" aria-hidden="true" /><div className="flex min-w-0 flex-col items-start"><p className="font-serif text-[17px] font-semibold leading-tight text-primary sm:text-xl">{hotelName || guest.hotelName}</p><p className="flex shrink-0 items-center gap-1 text-[13px] font-medium leading-tight text-primary"><MapPin size={14} fill="currentColor" />{city || guest.city}</p></div></div></div><div className="camera-strip"><span className="text-base font-semibold">Camera {guest.roomNumber}</span><span aria-hidden="true">Â·</span><span className="text-base font-semibold">{guest.name}</span></div></header>
 }
 
 function BottomNav({ view, onNavigate, unread }: { view: View; onNavigate: (view: View) => void; unread: number }) {
@@ -180,11 +181,11 @@ export function GuestExperience() {
     if (!guest) { notify("Accedi alla camera per aprire l'archivio ospite.", 'error'); return }
     const trimmed = content.trim().slice(0, 4000)
     let title = 'Codice QR'; let description = 'Contenuto del codice scansionato'
-    try { const url = new URL(trimmed); if (url.protocol === 'https:' || url.protocol === 'http:') { title = url.hostname.replace(/^www\\./, ''); description = `Pagina web · ${url.pathname === '/' ? 'pagina principale' : url.pathname}` } }
+    try { const url = new URL(trimmed); if (url.protocol === 'https:' || url.protocol === 'http:') { title = url.hostname.replace(/^www\\./, ''); description = `Pagina web Â· ${url.pathname === '/' ? 'pagina principale' : url.pathname}` } }
     catch { if (/^WIFI:/i.test(trimmed)) { title = 'Rete Wi-Fi'; description = 'Credenziali di rete trovate nel QR' } }
     const image = await QRCode.toDataURL(trimmed, { width: 220, margin: 1, color: { dark: '#0d355b', light: '#fffaf0' } })
     const { error } = await supabase.from('qr_scans').insert({ guest_id: guest.id, title, description, content: trimmed, image_url: image })
-    if (error) notify("QR letto, ma non è stato possibile salvarlo nell'archivio.", 'error')
+    if (error) notify("QR letto, ma non Ã¨ stato possibile salvarlo nell'archivio.", 'error')
     else { void refreshQr(); notify('QR salvato nel tuo archivio personale.', 'success'); setView('qrs') }
   }, [guest, supabase, refreshQr, notify])
 
@@ -237,7 +238,7 @@ export function GuestExperience() {
           await scanner.stop(); await scanner.clear(); scannerRef.current = null; setScannerOpen(false); await saveQr(decodedText)
         }, () => {})
       } catch {
-        setScanError('Non è stato possibile avviare la fotocamera. Controlla i permessi del browser oppure prova un altro dispositivo.')
+        setScanError('Non Ã¨ stato possibile avviare la fotocamera. Controlla i permessi del browser oppure prova un altro dispositivo.')
       }
     })
     return () => {
@@ -246,31 +247,62 @@ export function GuestExperience() {
     }
   }, [scannerOpen, saveQr])
 
-  const handleJoinRoom = (event: React.FormEvent) => {
+const handleJoinRoom = async (event: React.FormEvent) => {
     event.preventDefault()
-    const name = draftName.trim().replace(/\s+/g, ' ').split(' ').map((word) => `${word.charAt(0).toLocaleUpperCase('it-IT')}${word.slice(1).toLocaleLowerCase("it-IT")}`).join(' ')
+    const name = draftName
+      .trim()
+      .replace(/\s+/g, ' ')
+      .split(' ')
+      .map((word) => `${word.charAt(0).toLocaleUpperCase('it-IT')}${word.slice(1).toLocaleLowerCase('it-IT')}`)
+      .join(' ')
     const roomNumber = draftRoomNumber.trim().replace(/\s+/g, ' ')
     if (!name || !roomNumber) return
+
     const identity = { name, roomNumber }
     writeLocal(PROFILE_KEY, identity)
     registerLocalGuest(identity)
     setGuestRegistry(readLocal<GuestIdentity[]>(GUEST_REGISTRY_KEY, []))
     setGuest(createLocalGuest(identity))
     setNotice(null)
-   setAppStage('install')
+    setAppStage('install')
+
+    const linked = await linkGuestOnServer({
+      hotelSlug: 'riviera-belvedere',
+      roomNumber,
+      guestName: name,
+    })
+
+if (linked) {
+      setGuest((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          id: linked.guestId,
+          userId: prev.userId ?? '',
+          roomId: linked.roomId,
+          hotelId: linked.hotelId,
+          hotelName: linked.hotelName || prev.hotelName || '',
+          city: linked.city || prev.city || '',
+          hotelSlug: prev.hotelSlug || 'riviera-belvedere',
+          roomNumber,
+          name,
+        }
+      })
+    }
   }
   const continueWithoutInstall = () => { window.localStorage.setItem(INSTALL_CHOICE_KEY, 'declined'); setAppStage('app') }
+
   const installApp = async () => {
     if (!installPrompt) { setInstallHelp(true); setInstallNotice('Nel browser di iPhone o iPad, apri Condividi e scegli "Aggiungi alla schermata Home". Su Android, apri il menu del browser e scegli "Installa app".'); return }
     await installPrompt.prompt()
     const choice = await installPrompt.userChoice
     setInstallPrompt(null)
     if (choice.outcome === 'accepted') { window.localStorage.setItem(INSTALL_CHOICE_KEY, 'installed'); setAppStage('app') }
-    else setInstallNotice(`L'icona non è stata aggiunta. Puoi installarla più tardi o scegliere 'No, continua'.`)
+    else setInstallNotice(`L'icona non Ã¨ stata aggiunta. Puoi installarla piÃ¹ tardi o scegliere 'No, continua'.`)
   }
   const onNavigate = (next: View) => { setNotice(null); setView(next) }
   const callTaxi = () => {
-    if (!actualSettings.taxi_number) { notify('Il numero taxi non è ancora disponibile. Chiedi alla reception.', 'info'); return }
+    if (!actualSettings.taxi_number) { notify('Il numero taxi non Ã¨ ancora disponibile. Chiedi alla reception.', 'info'); return }
     window.location.href = `tel:${actualSettings.taxi_number.replace(/[^+\d]/g, '')}`
   }
   const sendDemoMessage = (event: React.FormEvent) => {
@@ -310,12 +342,12 @@ export function GuestExperience() {
     event.preventDefault()
     if (!guest || !selectedRequest) return
     const { error } = await supabase.from('assistance_requests').insert({ room_id: guest.roomId, guest_id: guest.id, category: selectedRequest, details: requestDetails.trim() })
-    if (error) { notify('La richiesta non è stata inviata. Riprova oppure contatta la reception.', 'error'); return }
+    if (error) { notify('La richiesta non Ã¨ stata inviata. Riprova oppure contatta la reception.', 'error'); return }
     setSelectedRequest(''); setRequestDetails(''); void refreshRequests(); notify('Richiesta inviata alla reception.', 'success')
   }
   const deleteQr = async (id: string) => {
     const { error } = await supabase.from('qr_scans').delete().eq('id', id)
-    if (error) notify('Non è stato possibile eliminare il QR.', 'error')
+    if (error) notify('Non Ã¨ stato possibile eliminare il QR.', 'error')
     else { void refreshQr(); notify('QR eliminato.', 'success') }
   }
   const openQrContent = (content: string) => {
@@ -340,9 +372,9 @@ export function GuestExperience() {
     return true
   })
 
-  if (appStage === 'loading') return <MobileShell onboarding><main className="onboarding-screen" aria-busy="true"><BrandMark /><p className="text-sm text-muted-foreground">Apertura della guida ospite…</p></main></MobileShell>
-  if (appStage === 'identity') return <MobileShell onboarding><main className="onboarding-screen"><section className="onboarding-card"><BrandMark /><p className="hero-kicker justify-center text-primary">HOTEL RIVIERA BELVEDERE · RIMINI</p><h1 className="onboarding-title">Benvenuto</h1><p className="onboarding-copy">Inserisci il tuo nome e il numero della camera per avviare la app</p><form onSubmit={handleJoinRoom}><div className="form-field"><label htmlFor="guest-name" className="form-label">Nome</label><input id="guest-name" className="form-control" autoComplete="given-name" maxLength={80} required value={draftName} onChange={(event) => setDraftName(event.target.value)} placeholder="Come ti chiami?" /></div><div className="form-field"><label htmlFor="guest-room" className="form-label">Numero camera</label><input id="guest-room" className="form-control" inputMode="text" autoComplete="off" maxLength={20} required value={draftRoomNumber} onChange={(event) => setDraftRoomNumber(event.target.value)} placeholder="Il numero della tua camera" /></div>{notice && <p className={`status-note mt-4 ${notice.kind}`} role="alert">{notice.text}</p>}<button className="action-button full mt-5" type="submit" disabled={!draftName.trim() || !draftRoomNumber.trim()}>Continua <ArrowRight size={17} /></button></form><p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">Il tuo profilo ospite è collegato alla camera, senza email o password.</p></section></main></MobileShell>
-  if (appStage === 'install') return <MobileShell onboarding><main className="onboarding-screen"><section className="onboarding-card"><BrandMark /><p className="hero-kicker justify-center text-primary">UN PICCOLO PASSO IN PIÙ</p><span className="install-illustration"><Smartphone size={42} strokeWidth={1.4} /><Download size={20} /></span><h1 className="onboarding-title">Aggiungi l'app alla schermata Home</h1><p className="onboarding-copy">Apri i servizi dell'hotel con un tocco, senza cercare di nuovo il sito.</p>{installNotice && <p className="status-note mt-4" role="status">{installNotice}</p>}<div className="mt-6 flex flex-col gap-3"><button className="action-button full" onClick={() => void installApp()}><Download size={17} /> Installa</button><button className="action-button secondary full" onClick={continueWithoutInstall}>No, continua</button></div>{installHelp && <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">Dopo aver aggiunto l'icona, torna qui e scegli "No, continua" per aprire la Home.</p>}</section></main></MobileShell>
+  if (appStage === 'loading') return <MobileShell onboarding><main className="onboarding-screen" aria-busy="true"><BrandMark /><p className="text-sm text-muted-foreground">Apertura della guida ospiteâ€¦</p></main></MobileShell>
+  if (appStage === 'identity') return <MobileShell onboarding><main className="onboarding-screen"><section className="onboarding-card"><BrandMark /><p className="hero-kicker justify-center text-primary">HOTEL RIVIERA BELVEDERE Â· RIMINI</p><h1 className="onboarding-title">Benvenuto</h1><p className="onboarding-copy">Inserisci il tuo nome e il numero della camera per avviare la app</p><form onSubmit={handleJoinRoom}><div className="form-field"><label htmlFor="guest-name" className="form-label">Nome</label><input id="guest-name" className="form-control" autoComplete="given-name" maxLength={80} required value={draftName} onChange={(event) => setDraftName(event.target.value)} placeholder="Come ti chiami?" /></div><div className="form-field"><label htmlFor="guest-room" className="form-label">Numero camera</label><input id="guest-room" className="form-control" inputMode="text" autoComplete="off" maxLength={20} required value={draftRoomNumber} onChange={(event) => setDraftRoomNumber(event.target.value)} placeholder="Il numero della tua camera" /></div>{notice && <p className={`status-note mt-4 ${notice.kind}`} role="alert">{notice.text}</p>}<button className="action-button full mt-5" type="submit" disabled={!draftName.trim() || !draftRoomNumber.trim()}>Continua <ArrowRight size={17} /></button></form><p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">Il tuo profilo ospite Ã¨ collegato alla camera, senza email o password.</p></section></main></MobileShell>
+  if (appStage === 'install') return <MobileShell onboarding><main className="onboarding-screen"><section className="onboarding-card"><BrandMark /><p className="hero-kicker justify-center text-primary">UN PICCOLO PASSO IN PIÃ™</p><span className="install-illustration"><Smartphone size={42} strokeWidth={1.4} /><Download size={20} /></span><h1 className="onboarding-title">Aggiungi l'app alla schermata Home</h1><p className="onboarding-copy">Apri i servizi dell'hotel con un tocco, senza cercare di nuovo il sito.</p>{installNotice && <p className="status-note mt-4" role="status">{installNotice}</p>}<div className="mt-6 flex flex-col gap-3"><button className="action-button full" onClick={() => void installApp()}><Download size={17} /> Installa</button><button className="action-button secondary full" onClick={continueWithoutInstall}>No, continua</button></div>{installHelp && <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">Dopo aver aggiunto l'icona, torna qui e scegli "No, continua" per aprire la Home.</p>}</section></main></MobileShell>
   if (!guest) return null
 
   if (view === 'messages') return <MobileShell footer={<BottomNav view={view} onNavigate={onNavigate} unread={unread} />}>
@@ -370,11 +402,11 @@ export function GuestExperience() {
           <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">Il consenso demo registra entrambe le direzioni in localStorage.</p>
         </div>}
         <section className="chat-thread" aria-live="polite">
-          {visibleDemoMessages.length === 0 ? <p className="m-auto max-w-[260px] text-center text-sm leading-relaxed text-muted-foreground">Nessun messaggio. Inizia la conversazione.</p> : visibleDemoMessages.map((item) => <div key={item.id} className="chat-message mine"><p>{item.body}</p><small>{item.senderName} · {fmtTime(item.createdAt)}</small></div>)}
+          {visibleDemoMessages.length === 0 ? <p className="m-auto max-w-[260px] text-center text-sm leading-relaxed text-muted-foreground">Nessun messaggio. Inizia la conversazione.</p> : visibleDemoMessages.map((item) => <div key={item.id} className="chat-message mine"><p>{item.body}</p><small>{item.senderName} Â· {fmtTime(item.createdAt)}</small></div>)}
         </section>
         <form className="chat-composer" onSubmit={sendDemoMessage}>
           <label htmlFor="demo-chat-message" className="sr-only">Scrivi un messaggio</label>
-          <input id="demo-chat-message" className="form-control" maxLength={4000} value={messageText} onChange={(event) => setMessageText(event.target.value)} placeholder={chatRecipient === 'authorized' && !consentIsActive ? 'Consenso reciproco richiesto' : 'Scrivi un messaggio…'} disabled={chatRecipient === 'authorized' && !consentIsActive} />
+          <input id="demo-chat-message" className="form-control" maxLength={4000} value={messageText} onChange={(event) => setMessageText(event.target.value)} placeholder={chatRecipient === 'authorized' && !consentIsActive ? 'Consenso reciproco richiesto' : 'Scrivi un messaggioâ€¦'} disabled={chatRecipient === 'authorized' && !consentIsActive} />
           <button className="action-button shrink-0 px-4" disabled={!messageText.trim() || (chatRecipient === 'authorized' && !consentIsActive)} aria-label="Invia messaggio"><Send size={17} /></button>
         </form>
       </div>
@@ -489,10 +521,10 @@ export function GuestExperience() {
         </span>
       </div>
     </div>  </>
-)}      {view === 'outside' && <><PageHeading eyebrow="FUORI DALL'ALBERGO" title="Rimini ti aspetta" subtitle="Per muoverti e orientarti durante la tua vacanza." onBack={() => setView('home')} />{hotelPages.find((page: any) => page.page_key === 'outside')?.body && <div className="content-panel mb-4 text-sm leading-relaxed">{hotelPages.find((page: any) => page.page_key === 'outside')?.body}</div>}<div className="service-grid"><button className="service-tile" onClick={callTaxi}><span className="quick-icon"><CarTaxiFront /></span><strong>Chiama un taxi</strong><span>{actualSettings.taxi_number || 'Il numero si può richiedere alla reception.'}</span></button><a className="service-tile" href="tel:112"><span className="quick-icon red"><Phone /></span><strong>Emergenze · 112</strong><span>Numero unico europeo per le emergenze.</span></a><button className="service-tile" onClick={() => onNavigate('messages')}><span className="quick-icon teal"><CircleHelp /></span><strong>Chiedi un consiglio</strong><span>La reception è a disposizione per aiutarti.</span></button></div></>}
-      {view === 'info' && <><PageHeading eyebrow="INFORMAZIONI" title="Info utili" subtitle="Le informazioni del tuo soggiorno, sempre con te." onBack={() => setView('home')} /><div className="content-panel info-list"><InfoRow icon={<Wifi size={20} />} title="Wi-Fi" value={actualSettings.wifi_name ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` · Password: ${actualSettings.wifi_password}` : ''}` : 'Informazione non ancora configurata'} /><InfoRow icon={<Coffee size={20} />} title="Colazione" value={actualSettings.breakfast_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Utensils size={20} />} title="Pranzo e cena" value={actualSettings.meal_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<CalendarClock size={20} />} title="Check-in" value={actualSettings.checkin_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Clock3 size={20} />} title="Check-out" value={actualSettings.checkout_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Phone size={20} />} title="Reception" value="Scrivi un messaggio alla reception dall'app." /></div></>}
-      {view === 'assistance' && <><PageHeading eyebrow="SIAMO QUI PER TE" title="Richiedi assistenza" subtitle={`La tua richiesta verrà associata alla camera ${guest.roomNumber}.`} onBack={() => setView('home')} />{!guest.id ? <div className="content-panel status-note">Collega la camera per inviare una richiesta.</div> : <form className="content-panel" onSubmit={submitRequest}><h2 className="font-serif text-2xl">Di cosa hai bisogno?</h2><div className="choice-list">{assistanceOptions.map((item) => <button key={item} type="button" className={`choice-button ${selectedRequest === item ? 'selected' : ''}`} onClick={() => setSelectedRequest(item)}>{selectedRequest === item ? <Check size={17} /> : <Plus size={17} />}{item}</button>)}</div>{selectedRequest === 'Altra richiesta' && <div className="form-field"><label className="form-label" htmlFor="request-details">Descrivi la tua richiesta</label><textarea id="request-details" className="form-control min-h-24 resize-y" maxLength={2000} value={requestDetails} onChange={(event) => setRequestDetails(event.target.value)} placeholder="Scrivi qui…" required /></div>}<button disabled={!selectedRequest || busy} className="action-button full mt-4" type="submit"><Send size={16} />{busy ? 'Invio in corso…' : 'Invia richiesta'}</button>{requests.length > 0 && <div className="mt-7"><h3 className="mb-3 font-serif text-xl">Le tue richieste</h3><div className="flex flex-col gap-2">{requests.map((item: any) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"><div><strong className="text-sm">{item.category}</strong><p className="mt-1 text-xs text-muted-foreground">{fmtDate(item.created_at)}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{item.status}</span></div>)}</div></div>}</form>}</>}
-      {view === 'qrs' && <><PageHeading eyebrow="IL TUO ARCHIVIO PERSONALE" title="I miei QR" subtitle="Scansiona un codice e ritrovalo qui, anche dopo il tuo soggiorno." onBack={() => setView('home')} /><div className="mb-4 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={17} /><input className="form-control pl-10" aria-label="Cerca un QR" value={qrSearch} onChange={(event) => setQrSearch(event.target.value)} placeholder="Cerca nel tuo archivio" /></label><button className="action-button turquoise" onClick={() => { setScanError(''); setScannerOpen(true) }}><QrCode size={18} /> Scansiona un QR</button></div>{scannerOpen && <div className="content-panel mb-4"><div className="mb-3 flex items-center justify-between"><strong className="text-sm">Inquadra il codice QR</strong><button aria-label="Chiudi scanner" onClick={() => { setScannerOpen(false); setScanError('') }} className="icon-button size-9"><X size={17} /></button></div><div id="qr-reader" className="qr-scanner" />{scanError && <p className="mt-3 text-sm text-muted-foreground">{scanError}</p>}<p className="mt-3 text-xs text-muted-foreground">I dati letti verranno salvati nell'archivio associato al tuo profilo.</p></div>}{filteredQrs.length === 0 ? <div className="content-panel py-12 text-center"><span className="quick-icon mx-auto mb-4"><QrCode size={22} /></span><h2 className="font-serif text-2xl">{qrSearch ? 'Nessun risultato' : 'Il tuo archivio è vuoto'}</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{qrSearch ? "Prova un'altra parola chiave." : 'Quando scansioni un QR, lo ritroverai qui con il titolo, la destinazione e la data.'}</p></div> : <div className="qr-results">{filteredQrs.map((item: any) => <article key={item.id} className="qr-item"><img className="qr-thumb" src={item.image_url} alt={`Codice QR: ${item.title}`} /><div className="min-w-0"><strong className="block truncate text-sm">{item.title}</strong><span className="mt-1 block text-xs text-muted-foreground">{item.description}</span><span className="mt-1 block text-[10px] text-muted-foreground">{fmtDate(item.created_at)}</span><button className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary" onClick={() => openQrContent(item.content)}>Riapri contenuto <ExternalLink size={12} /></button></div><button className="icon-button size-9" aria-label={`Elimina ${item.title}`} onClick={() => void deleteQr(item.id)}><Trash2 size={15} /></button></article>)}</div>}</>}
+)}      {view === 'outside' && <><PageHeading eyebrow="FUORI DALL'ALBERGO" title="Rimini ti aspetta" subtitle="Per muoverti e orientarti durante la tua vacanza." onBack={() => setView('home')} />{hotelPages.find((page: any) => page.page_key === 'outside')?.body && <div className="content-panel mb-4 text-sm leading-relaxed">{hotelPages.find((page: any) => page.page_key === 'outside')?.body}</div>}<div className="service-grid"><button className="service-tile" onClick={callTaxi}><span className="quick-icon"><CarTaxiFront /></span><strong>Chiama un taxi</strong><span>{actualSettings.taxi_number || 'Il numero si puÃ² richiedere alla reception.'}</span></button><a className="service-tile" href="tel:112"><span className="quick-icon red"><Phone /></span><strong>Emergenze Â· 112</strong><span>Numero unico europeo per le emergenze.</span></a><button className="service-tile" onClick={() => onNavigate('messages')}><span className="quick-icon teal"><CircleHelp /></span><strong>Chiedi un consiglio</strong><span>La reception Ã¨ a disposizione per aiutarti.</span></button></div></>}
+      {view === 'info' && <><PageHeading eyebrow="INFORMAZIONI" title="Info utili" subtitle="Le informazioni del tuo soggiorno, sempre con te." onBack={() => setView('home')} /><div className="content-panel info-list"><InfoRow icon={<Wifi size={20} />} title="Wi-Fi" value={actualSettings.wifi_name ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` Â· Password: ${actualSettings.wifi_password}` : ''}` : 'Informazione non ancora configurata'} /><InfoRow icon={<Coffee size={20} />} title="Colazione" value={actualSettings.breakfast_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Utensils size={20} />} title="Pranzo e cena" value={actualSettings.meal_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<CalendarClock size={20} />} title="Check-in" value={actualSettings.checkin_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Clock3 size={20} />} title="Check-out" value={actualSettings.checkout_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Phone size={20} />} title="Reception" value="Scrivi un messaggio alla reception dall'app." /></div></>}
+      {view === 'assistance' && <><PageHeading eyebrow="SIAMO QUI PER TE" title="Richiedi assistenza" subtitle={`La tua richiesta verrÃ  associata alla camera ${guest.roomNumber}.`} onBack={() => setView('home')} />{!guest.id ? <div className="content-panel status-note">Collega la camera per inviare una richiesta.</div> : <form className="content-panel" onSubmit={submitRequest}><h2 className="font-serif text-2xl">Di cosa hai bisogno?</h2><div className="choice-list">{assistanceOptions.map((item) => <button key={item} type="button" className={`choice-button ${selectedRequest === item ? 'selected' : ''}`} onClick={() => setSelectedRequest(item)}>{selectedRequest === item ? <Check size={17} /> : <Plus size={17} />}{item}</button>)}</div>{selectedRequest === 'Altra richiesta' && <div className="form-field"><label className="form-label" htmlFor="request-details">Descrivi la tua richiesta</label><textarea id="request-details" className="form-control min-h-24 resize-y" maxLength={2000} value={requestDetails} onChange={(event) => setRequestDetails(event.target.value)} placeholder="Scrivi quiâ€¦" required /></div>}<button disabled={!selectedRequest || busy} className="action-button full mt-4" type="submit"><Send size={16} />{busy ? 'Invio in corsoâ€¦' : 'Invia richiesta'}</button>{requests.length > 0 && <div className="mt-7"><h3 className="mb-3 font-serif text-xl">Le tue richieste</h3><div className="flex flex-col gap-2">{requests.map((item: any) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"><div><strong className="text-sm">{item.category}</strong><p className="mt-1 text-xs text-muted-foreground">{fmtDate(item.created_at)}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{item.status}</span></div>)}</div></div>}</form>}</>}
+      {view === 'qrs' && <><PageHeading eyebrow="IL TUO ARCHIVIO PERSONALE" title="I miei QR" subtitle="Scansiona un codice e ritrovalo qui, anche dopo il tuo soggiorno." onBack={() => setView('home')} /><div className="mb-4 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={17} /><input className="form-control pl-10" aria-label="Cerca un QR" value={qrSearch} onChange={(event) => setQrSearch(event.target.value)} placeholder="Cerca nel tuo archivio" /></label><button className="action-button turquoise" onClick={() => { setScanError(''); setScannerOpen(true) }}><QrCode size={18} /> Scansiona un QR</button></div>{scannerOpen && <div className="content-panel mb-4"><div className="mb-3 flex items-center justify-between"><strong className="text-sm">Inquadra il codice QR</strong><button aria-label="Chiudi scanner" onClick={() => { setScannerOpen(false); setScanError('') }} className="icon-button size-9"><X size={17} /></button></div><div id="qr-reader" className="qr-scanner" />{scanError && <p className="mt-3 text-sm text-muted-foreground">{scanError}</p>}<p className="mt-3 text-xs text-muted-foreground">I dati letti verranno salvati nell'archivio associato al tuo profilo.</p></div>}{filteredQrs.length === 0 ? <div className="content-panel py-12 text-center"><span className="quick-icon mx-auto mb-4"><QrCode size={22} /></span><h2 className="font-serif text-2xl">{qrSearch ? 'Nessun risultato' : 'Il tuo archivio Ã¨ vuoto'}</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{qrSearch ? "Prova un'altra parola chiave." : 'Quando scansioni un QR, lo ritroverai qui con il titolo, la destinazione e la data.'}</p></div> : <div className="qr-results">{filteredQrs.map((item: any) => <article key={item.id} className="qr-item"><img className="qr-thumb" src={item.image_url} alt={`Codice QR: ${item.title}`} /><div className="min-w-0"><strong className="block truncate text-sm">{item.title}</strong><span className="mt-1 block text-xs text-muted-foreground">{item.description}</span><span className="mt-1 block text-[10px] text-muted-foreground">{fmtDate(item.created_at)}</span><button className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary" onClick={() => openQrContent(item.content)}>Riapri contenuto <ExternalLink size={12} /></button></div><button className="icon-button size-9" aria-label={`Elimina ${item.title}`} onClick={() => void deleteQr(item.id)}><Trash2 size={15} /></button></article>)}</div>}</>}
       {notice && <div className={`status-note mx-auto mt-5 max-w-2xl ${notice.kind}`} role="status">{notice.text}</div>}
     </div></main>
     {reopeningQr && <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setReopeningQr(null) }}><section className="surface-dialog" role="dialog" aria-modal="true" aria-labelledby="qr-content-title"><div className="dialog-top"><div><p className="hero-kicker text-primary">CONTENUTO QR</p><h2 id="qr-content-title">Codice scansionato</h2></div><button className="icon-button" onClick={() => setReopeningQr(null)} aria-label="Chiudi"><X size={18} /></button></div><p className="mt-4 rounded-xl bg-card p-4 text-sm leading-relaxed">{reopeningQr}</p></section></div>}
