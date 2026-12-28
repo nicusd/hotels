@@ -431,15 +431,9 @@ export function GuestExperience() {
         <span className="quick-icon"><Wifi /></span>
         <strong>Wi-Fi</strong>
         <span>
-          {actualSettings.wifi_name ? (
-            <>
-              {actualSettings.wifi_name}
-              <br />
-              {actualSettings.wifi_password ? `Pass: ${actualSettings.wifi_password}` : ''}
-            </>
-          ) : (
-            'Rete non ancora configurata.'
-          )}
+          Nome rete: {actualSettings.wifi_name || 'RivieraBelvedere_Guest'}
+          <br />
+          Pass: {actualSettings.wifi_password || 'Hotel2026!Mare'}
         </span>
       </div>
 
@@ -447,7 +441,7 @@ export function GuestExperience() {
         <span className="quick-icon gold"><Coffee /></span>
         <strong>Colazione</strong>
         <span>
-          {actualSettings.breakfast_hours || 'Orario non configurato'}
+          Colazione: {actualSettings.breakfast_hours || '07:30 - 10:00'}
           <br />
           Sala colazioni, piano terra
         </span>
@@ -457,18 +451,18 @@ export function GuestExperience() {
         <span className="quick-icon gold"><Utensils /></span>
         <strong>Pranzo e cena</strong>
         <span>
-          {actualSettings.meal_hours ? (
-            actualSettings.meal_hours.includes('|') ? (
-              <>
-                {actualSettings.meal_hours.split('|')[0].trim()}
-                <br />
-                {actualSettings.meal_hours.split('|')[1].trim()}
-              </>
-            ) : (
-              actualSettings.meal_hours
-            )
+          {actualSettings.meal_hours && actualSettings.meal_hours.includes('|') ? (
+            <>
+              {actualSettings.meal_hours.split('|')[0].trim().replace('Pranzo ', 'Pranzo: ')}
+              <br />
+              {actualSettings.meal_hours.split('|')[1].trim().replace('Cena ', 'Cena: ')}
+            </>
           ) : (
-            'Orari non configurati'
+            <>
+              Pranzo: 12:30 - 14:00
+              <br />
+              Cena: 19:30 - 21:30
+            </>
           )}
         </span>
       </div>
@@ -489,13 +483,12 @@ export function GuestExperience() {
         <span className="quick-icon"><CalendarClock /></span>
         <strong>Check-in e check-out</strong>
         <span>
-          Check-in: {actualSettings.checkin_hours || '14:00 â€“ 22:00'}
+          Check-in: {actualSettings.checkin_hours || '14:00 - 22:00'}
           <br />
           Check-out: {actualSettings.checkout_hours || 'Entro le 10:00'}
         </span>
       </div>
-    </div>
-  </>
+    </div>  </>
 )}      {view === 'outside' && <><PageHeading eyebrow="FUORI DALLâ€™ALBERGO" title="Rimini ti aspetta" subtitle="Per muoverti e orientarti durante la tua vacanza." onBack={() => setView('home')} />{hotelPages.find((page: any) => page.page_key === 'outside')?.body && <div className="content-panel mb-4 text-sm leading-relaxed">{hotelPages.find((page: any) => page.page_key === 'outside')?.body}</div>}<div className="service-grid"><button className="service-tile" onClick={callTaxi}><span className="quick-icon"><CarTaxiFront /></span><strong>Chiama un taxi</strong><span>{actualSettings.taxi_number || 'Il numero si puÃ² richiedere alla reception.'}</span></button><a className="service-tile" href="tel:112"><span className="quick-icon red"><Phone /></span><strong>Emergenze Â· 112</strong><span>Numero unico europeo per le emergenze.</span></a><button className="service-tile" onClick={() => onNavigate('messages')}><span className="quick-icon teal"><CircleHelp /></span><strong>Chiedi un consiglio</strong><span>La reception Ã¨ a disposizione per aiutarti.</span></button></div></>}
       {view === 'info' && <><PageHeading eyebrow="INFORMAZIONI" title="Info utili" subtitle="Le informazioni del tuo soggiorno, sempre con te." onBack={() => setView('home')} /><div className="content-panel info-list"><InfoRow icon={<Wifi size={20} />} title="Wi-Fi" value={actualSettings.wifi_name ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` Â· Password: ${actualSettings.wifi_password}` : ''}` : 'Informazione non ancora configurata'} /><InfoRow icon={<Coffee size={20} />} title="Colazione" value={actualSettings.breakfast_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Utensils size={20} />} title="Pranzo e cena" value={actualSettings.meal_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<CalendarClock size={20} />} title="Check-in" value={actualSettings.checkin_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Clock3 size={20} />} title="Check-out" value={actualSettings.checkout_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Phone size={20} />} title="Reception" value="Scrivi un messaggio alla reception dallâ€™app." /></div></>}
       {view === 'assistance' && <><PageHeading eyebrow="SIAMO QUI PER TE" title="Richiedi assistenza" subtitle={`La tua richiesta verrÃ  associata alla camera ${guest.roomNumber}.`} onBack={() => setView('home')} />{!guest.id ? <div className="content-panel status-note">Collega la camera per inviare una richiesta.</div> : <form className="content-panel" onSubmit={submitRequest}><h2 className="font-serif text-2xl">Di cosa hai bisogno?</h2><div className="choice-list">{assistanceOptions.map((item) => <button key={item} type="button" className={`choice-button ${selectedRequest === item ? 'selected' : ''}`} onClick={() => setSelectedRequest(item)}>{selectedRequest === item ? <Check size={17} /> : <Plus size={17} />}{item}</button>)}</div>{selectedRequest === 'Altra richiesta' && <div className="form-field"><label className="form-label" htmlFor="request-details">Descrivi la tua richiesta</label><textarea id="request-details" className="form-control min-h-24 resize-y" maxLength={2000} value={requestDetails} onChange={(event) => setRequestDetails(event.target.value)} placeholder="Scrivi quiâ€¦" required /></div>}<button disabled={!selectedRequest || busy} className="action-button full mt-4" type="submit"><Send size={16} />{busy ? 'Invio in corsoâ€¦' : 'Invia richiesta'}</button>{requests.length > 0 && <div className="mt-7"><h3 className="mb-3 font-serif text-xl">Le tue richieste</h3><div className="flex flex-col gap-2">{requests.map((item: any) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"><div><strong className="text-sm">{item.category}</strong><p className="mt-1 text-xs text-muted-foreground">{fmtDate(item.created_at)}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{item.status}</span></div>)}</div></div>}</form>}</>}
