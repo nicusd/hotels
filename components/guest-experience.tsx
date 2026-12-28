@@ -1524,85 +1524,79 @@ export function GuestExperience() {
                 subtitle={`La tua richiesta verrà  associata alla camera ${guest.roomNumber}.`}
                 onBack={() => setView("home")}
               />
-              {!guest.id ? (
-                <div className="content-panel status-note">
-                  Collega la camera per inviare una richiesta.
+              <form className="content-panel" onSubmit={submitRequest}>
+                <h2 className="font-serif text-2xl">Di cosa hai bisogno?</h2>
+                <div className="choice-list">
+                  {assistanceOptions.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={`choice-button ${selectedRequest === item ? "selected" : ""}`}
+                      onClick={() => setSelectedRequest(item)}
+                    >
+                      {selectedRequest === item ? (
+                        <Check size={17} />
+                      ) : (
+                        <Plus size={17} />
+                      )}
+                      {item}
+                    </button>
+                  ))}
                 </div>
-              ) : (
-                <form className="content-panel" onSubmit={submitRequest}>
-                  <h2 className="font-serif text-2xl">Di cosa hai bisogno?</h2>
-                  <div className="choice-list">
-                    {assistanceOptions.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        className={`choice-button ${selectedRequest === item ? "selected" : ""}`}
-                        onClick={() => setSelectedRequest(item)}
-                      >
-                        {selectedRequest === item ? (
-                          <Check size={17} />
-                        ) : (
-                          <Plus size={17} />
-                        )}
-                        {item}
-                      </button>
-                    ))}
+                {selectedRequest === "Altra richiesta" && (
+                  <div className="form-field">
+                    <label className="form-label" htmlFor="request-details">
+                      Descrivi la tua richiesta
+                    </label>
+                    <textarea
+                      id="request-details"
+                      className="form-control min-h-24 resize-y"
+                      maxLength={2000}
+                      value={requestDetails}
+                      onChange={(event) =>
+                        setRequestDetails(event.target.value)
+                      }
+                      placeholder="Scrivi qui…"
+                      required
+                    />
                   </div>
-                  {selectedRequest === "Altra richiesta" && (
-                    <div className="form-field">
-                      <label className="form-label" htmlFor="request-details">
-                        Descrivi la tua richiesta
-                      </label>
-                      <textarea
-                        id="request-details"
-                        className="form-control min-h-24 resize-y"
-                        maxLength={2000}
-                        value={requestDetails}
-                        onChange={(event) =>
-                          setRequestDetails(event.target.value)
-                        }
-                        placeholder="Scrivi quiâ€¦"
-                        required
-                      />
-                    </div>
-                  )}
-                  <button
-                    disabled={!selectedRequest || busy}
-                    className="action-button full mt-4"
-                    type="submit"
-                  >
-                    <Send size={16} />
-                    {busy ? "Invio in corsoâ€¦" : "Invia richiesta"}
-                  </button>
-                  {requests.length > 0 && (
-                    <div className="mt-7">
-                      <h3 className="mb-3 font-serif text-xl">
-                        Le tue richieste
-                      </h3>
-                      <div className="flex flex-col gap-2">
-                        {requests.map((item: any) => (
-                          <div
-                            key={item.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
-                          >
-                            <div>
-                              <strong className="text-sm">
-                                {item.category}
-                              </strong>
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                {fmtDate(item.created_at)}
-                              </p>
-                            </div>
-                            <span className="rounded-full bg-muted px-3 py-1 text-xs">
-                              {item.status}
-                            </span>
+                )}
+                <button
+                  disabled={!selectedRequest || busy}
+                  className="action-button full mt-4"
+                  type="submit"
+                >
+                  <Send size={16} />
+                  {busy ? "Invio in corso…" : "Invia richiesta"}
+                </button>
+                {requests.length > 0 && (
+                  <div className="mt-7">
+                    <h3 className="mb-3 font-serif text-xl">
+                      Le tue richieste
+                    </h3>
+                    <div className="flex flex-col gap-2">
+                      {requests.map((item: any) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"
+                        >
+                          <div>
+                            <strong className="text-sm">
+                              {item.category}
+                            </strong>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {fmtDate(item.created_at)}
+                            </p>
                           </div>
-                        ))}
-                      </div>
+                          <span className="rounded-full bg-muted px-3 py-1 text-xs">
+                            {item.status}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  )}
-                </form>
-              )}
+                  </div>
+                )}
+              </form>
             </>
           )}
           {view === "qrs" && (
