@@ -768,10 +768,7 @@ export function GuestExperience() {
         details: requestDetails.trim(),
       });
     if (error) {
-      notify(
-        "La richiesta non è stata inviata. Riprova oppure contatta la reception.",
-        "error",
-      );
+      notify(`Errore Supabase (${error.code || "no-code"}): ${error.message}`, "error");
       return;
     }
     setSelectedRequest("");
