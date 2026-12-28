@@ -177,7 +177,7 @@ export function GuestExperience() {
   const unread = messages.filter((item: any) => item.sender_id !== sessionUser?.id && !item.read_at).length
 
   const saveQr = useCallback(async (content: string) => {
-    if (!guest) { notify('Accedi alla camera per aprire l'archivio ospite.', 'error'); return }
+    if (!guest) { notify("Accedi alla camera per aprire l'archivio ospite.", 'error'); return }
     const trimmed = content.trim().slice(0, 4000)
     let title = 'Codice QR'; let description = 'Contenuto del codice scansionato'
     try { const url = new URL(trimmed); if (url.protocol === 'https:' || url.protocol === 'http:') { title = url.hostname.replace(/^www\\./, ''); description = `Pagina web · ${url.pathname === '/' ? 'pagina principale' : url.pathname}` } }
