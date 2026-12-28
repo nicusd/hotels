@@ -214,7 +214,7 @@ function Header({
         <span className="text-base font-semibold">
           Camera {guest.roomNumber}
         </span>
-        <span aria-hidden="true">Â·</span>
+        <span aria-hidden="true">·</span>
         <span className="text-base font-semibold">{guest.name}</span>
       </div>
     </header>
@@ -475,7 +475,7 @@ export function GuestExperience() {
         const url = new URL(trimmed);
         if (url.protocol === "https:" || url.protocol === "http:") {
           title = url.hostname.replace(/^www\\./, "");
-          description = `Pagina web Â· ${url.pathname === "/" ? "pagina principale" : url.pathname}`;
+          description = `Pagina web · ${url.pathname === "/" ? "pagina principale" : url.pathname}`;
         }
       } catch {
         if (/^WIFI:/i.test(trimmed)) {
@@ -836,7 +836,7 @@ export function GuestExperience() {
         <main className="onboarding-screen" aria-busy="true">
           <BrandMark />
           <p className="text-sm text-muted-foreground">
-            Apertura della guida ospiteâ€¦
+            Apertura della guida ospite…
           </p>
         </main>
       </MobileShell>
@@ -848,7 +848,7 @@ export function GuestExperience() {
           <section className="onboarding-card">
             <BrandMark />
             <p className="hero-kicker justify-center text-primary">
-              HOTEL RIVIERA BELVEDERE Â· RIMINI
+              HOTEL RIVIERA BELVEDERE · RIMINI
             </p>
             <h1 className="onboarding-title">Benvenuto</h1>
             <p className="onboarding-copy">
@@ -1093,7 +1093,7 @@ export function GuestExperience() {
                   <div key={item.id} className="chat-message mine">
                     <p>{item.body}</p>
                     <small>
-                      {item.senderName} Â· {fmtTime(item.createdAt)}
+                      {item.senderName} · {fmtTime(item.createdAt)}
                     </small>
                   </div>
                 ))
@@ -1112,7 +1112,7 @@ export function GuestExperience() {
                 placeholder={
                   chatRecipient === "authorized" && !consentIsActive
                     ? "Consenso reciproco richiesto"
-                    : "Scrivi un messaggioâ€¦"
+                    : "Scrivi un messaggio…"
                 }
                 disabled={chatRecipient === "authorized" && !consentIsActive}
               />
@@ -1442,7 +1442,7 @@ export function GuestExperience() {
                   <span className="quick-icon red">
                     <Phone />
                   </span>
-                  <strong>Emergenze Â· 112</strong>
+                  <strong>Emergenze · 112</strong>
                   <span>Numero unico europeo per le emergenze.</span>
                 </a>
                 <button
@@ -1472,7 +1472,7 @@ export function GuestExperience() {
                   title="Wi-Fi"
                   value={
                     actualSettings.wifi_name
-                      ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` Â· Password: ${actualSettings.wifi_password}` : ""}`
+                      ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` · Password: ${actualSettings.wifi_password}` : ""}`
                       : "Informazione non ancora configurata"
                   }
                 />
