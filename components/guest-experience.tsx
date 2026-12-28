@@ -426,17 +426,75 @@ export function GuestExperience() {
         {hotelPages.find((page: any) => page.page_key === 'inside')?.body}
       </div>
     )}
-    <div className="service-grid">
+<div className="service-grid">
       <div className="service-tile cursor-default">
         <span className="quick-icon"><Wifi /></span>
         <strong>Wi-Fi</strong>
         <span>
-          {actualSettings.wifi_name
-            ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` · Pass: ${actualSettings.wifi_password}` : ''}`
-            : 'Rete non ancora configurata.'}
+          {actualSettings.wifi_name ? (
+            <>
+              {actualSettings.wifi_name}
+              <br />
+              {actualSettings.wifi_password ? `Pass: ${actualSettings.wifi_password}` : ''}
+            </>
+          ) : (
+            'Rete non ancora configurata.'
+          )}
         </span>
       </div>
 
+      <div className="service-tile cursor-default">
+        <span className="quick-icon gold"><Coffee /></span>
+        <strong>Colazione</strong>
+        <span>
+          {actualSettings.breakfast_hours || 'Orario non configurato'}
+          <br />
+          Sala colazioni, piano terra
+        </span>
+      </div>
+
+      <div className="service-tile cursor-default">
+        <span className="quick-icon gold"><Utensils /></span>
+        <strong>Pranzo e cena</strong>
+        <span>
+          {actualSettings.meal_hours ? (
+            actualSettings.meal_hours.includes('|') ? (
+              <>
+                {actualSettings.meal_hours.split('|')[0].trim()}
+                <br />
+                {actualSettings.meal_hours.split('|')[1].trim()}
+              </>
+            ) : (
+              actualSettings.meal_hours
+            )
+          ) : (
+            'Orari non configurati'
+          )}
+        </span>
+      </div>
+
+      <button className="service-tile" onClick={() => setView('assistance')}>
+        <span className="quick-icon teal"><Headphones /></span>
+        <strong>Assistenza</strong>
+        <span>Collega la camera e invia una richiesta.</span>
+      </button>
+
+      <button className="service-tile" onClick={() => onNavigate('messages')}>
+        <span className="quick-icon green"><MessageCircle /></span>
+        <strong>Reception</strong>
+        <span>Apri la chat con la reception.</span>
+      </button>
+
+      <div className="service-tile cursor-default">
+        <span className="quick-icon"><CalendarClock /></span>
+        <strong>Check-in e check-out</strong>
+        <span>
+          Check-in: {actualSettings.checkin_hours || '14:00 – 22:00'}
+          <br />
+          Check-out: {actualSettings.checkout_hours || 'Entro le 10:00'}
+        </span>
+      </div>
+    </div>
       <div className="service-tile cursor-default">
         <span className="quick-icon gold"><Coffee /></span>
         <strong>Colazione</strong>
