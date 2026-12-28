@@ -499,7 +499,7 @@ export function GuestExperience() {
         });
       if (error)
         notify(
-          "QR letto, ma non Ã¨ stato possibile salvarlo nell'archivio.",
+          "QR letto, ma non è stato possibile salvarlo nell'archivio.",
           "error",
         );
       else {
@@ -610,7 +610,7 @@ export function GuestExperience() {
         );
       } catch {
         setScanError(
-          "Non Ã¨ stato possibile avviare la fotocamera. Controlla i permessi del browser oppure prova un altro dispositivo.",
+          "Non è stato possibile avviare la fotocamera. Controlla i permessi del browser oppure prova un altro dispositivo.",
         );
       }
     });
@@ -691,7 +691,7 @@ export function GuestExperience() {
       setAppStage("app");
     } else
       setInstallNotice(
-        `L'icona non Ã¨ stata aggiunta. Puoi installarla piÃ¹ tardi o scegliere 'No, continua'.`,
+        `L'icona non è stata aggiunta. Puoi installarla più tardi o scegliere 'No, continua'.`,
       );
   };
   const onNavigate = (next: View) => {
@@ -701,7 +701,7 @@ export function GuestExperience() {
   const callTaxi = () => {
     if (!actualSettings.taxi_number) {
       notify(
-        "Il numero taxi non Ã¨ ancora disponibile. Chiedi alla reception.",
+        "Il numero taxi non è ancora disponibile. Chiedi alla reception.",
         "info",
       );
       return;
@@ -769,7 +769,7 @@ export function GuestExperience() {
       });
     if (error) {
       notify(
-        "La richiesta non Ã¨ stata inviata. Riprova oppure contatta la reception.",
+        "La richiesta non è stata inviata. Riprova oppure contatta la reception.",
         "error",
       );
       return;
@@ -781,7 +781,7 @@ export function GuestExperience() {
   };
   const deleteQr = async (id: string) => {
     const { error } = await supabase.from("qr_scans").delete().eq("id", id);
-    if (error) notify("Non Ã¨ stato possibile eliminare il QR.", "error");
+    if (error) notify("Non è stato possibile eliminare il QR.", "error");
     else {
       void refreshQr();
       notify("QR eliminato.", "success");
@@ -900,7 +900,7 @@ export function GuestExperience() {
               </button>
             </form>
             <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-              Il tuo profilo ospite Ã¨ collegato alla camera, senza email o
+              Il tuo profilo ospite è collegato alla camera, senza email o
               password.
             </p>
           </section>
@@ -914,7 +914,7 @@ export function GuestExperience() {
           <section className="onboarding-card">
             <BrandMark />
             <p className="hero-kicker justify-center text-primary">
-              UN PICCOLO PASSO IN PIÃ™
+              UN PICCOLO PASSO IN PIÙ
             </p>
             <span className="install-illustration">
               <Smartphone size={42} strokeWidth={1.4} />
@@ -1435,7 +1435,7 @@ export function GuestExperience() {
                   <strong>Chiama un taxi</strong>
                   <span>
                     {actualSettings.taxi_number ||
-                      "Il numero si puÃ² richiedere alla reception."}
+                      "Il numero si può richiedere alla reception."}
                   </span>
                 </button>
                 <a className="service-tile" href="tel:112">
@@ -1453,7 +1453,7 @@ export function GuestExperience() {
                     <CircleHelp />
                   </span>
                   <strong>Chiedi un consiglio</strong>
-                  <span>La reception Ã¨ a disposizione per aiutarti.</span>
+                  <span>La reception è a disposizione per aiutarti.</span>
                 </button>
               </div>
             </>
@@ -1521,7 +1521,7 @@ export function GuestExperience() {
               <PageHeading
                 eyebrow="SIAMO QUI PER TE"
                 title="Richiedi assistenza"
-                subtitle={`La tua richiesta verrÃ  associata alla camera ${guest.roomNumber}.`}
+                subtitle={`La tua richiesta verrà  associata alla camera ${guest.roomNumber}.`}
                 onBack={() => setView("home")}
               />
               {!guest.id ? (
@@ -1670,7 +1670,7 @@ export function GuestExperience() {
                     <QrCode size={22} />
                   </span>
                   <h2 className="font-serif text-2xl">
-                    {qrSearch ? "Nessun risultato" : "Il tuo archivio Ã¨ vuoto"}
+                    {qrSearch ? "Nessun risultato" : "Il tuo archivio è vuoto"}
                   </h2>
                   <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
                     {qrSearch
