@@ -12,6 +12,7 @@ import {
 import { createClient } from '@/lib/supabase/client'
 import { MobileShell } from '@/components/mobile-shell'
 import { linkGuestOnServer } from '@/lib/guest-link';
+import { getActiveHotelSlug } from '@/lib/hotel-slug'
 
 type View = 'home' | 'inside' | 'outside' | 'info' | 'assistance' | 'messages' | 'qrs'
 type AppStage = 'loading' | 'identity' | 'install' | 'app'
@@ -22,11 +23,12 @@ type ChatRecipient = 'reception' | 'room' | 'authorized'
 type DemoMessage = { id: string; recipientType: ChatRecipient; recipientRoom?: string; senderName: string; body: string; createdAt: string }
 type RoomConsent = { fromRoom: string; toRoom: string }
 
-const PROFILE_KEY = 'riviera-belvedere-guest-profile'
-const INSTALL_CHOICE_KEY = 'riviera-belvedere-install-choice'
-const GUEST_REGISTRY_KEY = 'riviera-belvedere-guest-registry'
-const DEMO_MESSAGES_KEY = 'riviera-belvedere-demo-messages'
-const ROOM_CONSENTS_KEY = 'riviera-belvedere-room-consents'
+const HOTEL_SLUG = getActiveHotelSlug()
+const PROFILE_KEY = `${HOTEL_SLUG}-guest-profile`
+const INSTALL_CHOICE_KEY = `${HOTEL_SLUG}-install-choice`
+const GUEST_REGISTRY_KEY = `${HOTEL_SLUG}-guest-registry`
+const DEMO_MESSAGES_KEY = `${HOTEL_SLUG}-demo-messages`
+const ROOM_CONSENTS_KEY = `${HOTEL_SLUG}-room-consents`
 const fallbackSettings = {
   taxi_number: '',
   wifi_name: 'RivieraBelvedere_Guest',
@@ -71,7 +73,7 @@ function createLocalGuest(identity: GuestIdentity): GuestContext {
     hotelId: '',
     hotelName: 'Hotel Riviera Belvedere',
     city: 'Rimini',
-    hotelSlug: 'riviera-belvedere',
+    hotelSlug: HOTEL_SLUG,
   }
 }
 
@@ -267,7 +269,7 @@ const handleJoinRoom = async (event: React.FormEvent) => {
     setAppStage('install')
 
     const linked = await linkGuestOnServer({
-      hotelSlug: 'riviera-belvedere',
+      hotelSlug: HOTEL_SLUG,
       roomNumber,
       guestName: name,
     })
@@ -283,7 +285,7 @@ if (linked) {
           hotelId: linked.hotelId,
           hotelName: linked.hotelName || prev.hotelName || '',
           city: linked.city || prev.city || '',
-          hotelSlug: prev.hotelSlug || 'riviera-belvedere',
+          hotelSlug: prev.hotelSlug || HOTEL_SLUG,
           roomNumber,
           name,
         }
