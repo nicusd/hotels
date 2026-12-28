@@ -413,8 +413,68 @@ export function GuestExperience() {
         </div>
         <section className="quick-grid grid grid-cols-5 gap-1.5 w-full mb-2" aria-label="Accessi rapidi"><button className="quick-card min-w-0 px-0.5 py-2" onClick={() => onNavigate('messages')}><span className="quick-icon green"><MessageCircle size={27} /></span><strong className="text-[9px] leading-tight text-center whitespace-nowrap">CHAT</strong></button><a className="quick-card min-w-0 px-0.5 py-2" href="tel:112"><span className="quick-icon red"><Phone size={23} /></span><strong className="text-[9px] leading-tight text-center whitespace-nowrap">112</strong></a><button className="quick-card min-w-0 px-0.5 py-2" onClick={callTaxi}><span className="quick-icon"><CarTaxiFront size={38} strokeWidth={2} /></span><strong className="text-[9px] leading-tight text-center whitespace-nowrap">TAXI</strong></button><button className="quick-card min-w-0 px-0.5 py-2" onClick={() => onNavigate('info')}><span className="quick-icon gold"><Info size={24} /></span><strong className="text-[9px] leading-tight text-center whitespace-nowrap">INFO UTILI</strong></button><button className="quick-card min-w-0 px-0.5 py-2" onClick={() => onNavigate('assistance')}><span className="quick-icon teal"><Headphones size={24} /></span><strong className="text-[9px] leading-tight text-center whitespace-nowrap">ASSISTENZA</strong></button></section>
       </>}
-      {view === 'inside' && <><PageHeading eyebrow="DENTRO L’ALBERGO" title="Tutto a portata di mano" subtitle="Le informazioni essenziali per vivere al meglio il tuo soggiorno." onBack={() => setView('home')} />{hotelPages.find((page: any) => page.page_key === 'inside')?.body && <div className="content-panel mb-4 text-sm leading-relaxed">{hotelPages.find((page: any) => page.page_key === 'inside')?.body}</div>}<div className="service-grid"><button className="service-tile" onClick={() => setView('info')}><span className="quick-icon"><Wifi /></span><strong>Wi-Fi</strong><span>Nome rete e password in Info utili.</span></button><button className="service-tile" onClick={() => setView('info')}><span className="quick-icon gold"><Coffee /></span><strong>Colazione</strong><span>{actualSettings.breakfast_hours || 'Consulta gli orari nelle informazioni utili.'}</span></button><button className="service-tile" onClick={() => setView('info')}><span className="quick-icon gold"><Utensils /></span><strong>Pranzo e cena</strong><span>{actualSettings.meal_hours || 'Consulta gli orari nelle informazioni utili.'}</span></button><button className="service-tile" onClick={() => setView('assistance')}><span className="quick-icon teal"><Headphones /></span><strong>Assistenza</strong><span>Richiedi ciò di cui hai bisogno alla reception.</span></button><button className="service-tile" onClick={() => onNavigate('messages')}><span className="quick-icon green"><MessageCircle /></span><strong>Reception</strong><span>Scrivi un messaggio alla reception.</span></button><button className="service-tile" onClick={() => setView('info')}><span className="quick-icon"><CalendarClock /></span><strong>Check-in e check-out</strong><span>Orari e informazioni sul soggiorno.</span></button></div></>}
-      {view === 'outside' && <><PageHeading eyebrow="FUORI DALL’ALBERGO" title="Rimini ti aspetta" subtitle="Per muoverti e orientarti durante la tua vacanza." onBack={() => setView('home')} />{hotelPages.find((page: any) => page.page_key === 'outside')?.body && <div className="content-panel mb-4 text-sm leading-relaxed">{hotelPages.find((page: any) => page.page_key === 'outside')?.body}</div>}<div className="service-grid"><button className="service-tile" onClick={callTaxi}><span className="quick-icon"><CarTaxiFront /></span><strong>Chiama un taxi</strong><span>{actualSettings.taxi_number || 'Il numero si può richiedere alla reception.'}</span></button><a className="service-tile" href="tel:112"><span className="quick-icon red"><Phone /></span><strong>Emergenze · 112</strong><span>Numero unico europeo per le emergenze.</span></a><button className="service-tile" onClick={() => onNavigate('messages')}><span className="quick-icon teal"><CircleHelp /></span><strong>Chiedi un consiglio</strong><span>La reception è a disposizione per aiutarti.</span></button></div></>}
+{view === 'inside' && (
+  <>
+    <PageHeading
+      eyebrow="DENTRO L’ALBERGO"
+      title="Tutto a portata di mano"
+      subtitle="Le informazioni essenziali per vivere al meglio il tuo soggiorno."
+      onBack={() => setView('home')}
+    />
+    {hotelPages.find((page: any) => page.page_key === 'inside')?.body && (
+      <div className="content-panel mb-4 text-sm leading-relaxed">
+        {hotelPages.find((page: any) => page.page_key === 'inside')?.body}
+      </div>
+    )}
+    <div className="service-grid">
+      <div className="service-tile cursor-default">
+        <span className="quick-icon"><Wifi /></span>
+        <strong>Wi-Fi</strong>
+        <span>
+          {actualSettings.wifi_name
+            ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` · Pass: ${actualSettings.wifi_password}` : ''}`
+            : 'Rete non ancora configurata.'}
+        </span>
+      </div>
+
+      <div className="service-tile cursor-default">
+        <span className="quick-icon gold"><Coffee /></span>
+        <strong>Colazione</strong>
+        <span>
+          {actualSettings.breakfast_hours || 'Orario non configurato'} · Sala colazioni, piano terra
+        </span>
+      </div>
+
+      <div className="service-tile cursor-default">
+        <span className="quick-icon gold"><Utensils /></span>
+        <strong>Pranzo e cena</strong>
+        <span>
+          {actualSettings.meal_hours || 'Orari non configurati'}
+        </span>
+      </div>
+
+      <button className="service-tile" onClick={() => setView('assistance')}>
+        <span className="quick-icon teal"><Headphones /></span>
+        <strong>Assistenza</strong>
+        <span>Collega la camera e invia una richiesta.</span>
+      </button>
+
+      <button className="service-tile" onClick={() => onNavigate('messages')}>
+        <span className="quick-icon green"><MessageCircle /></span>
+        <strong>Reception</strong>
+        <span>Apri la chat con la reception.</span>
+      </button>
+
+      <div className="service-tile cursor-default">
+        <span className="quick-icon"><CalendarClock /></span>
+        <strong>Check-in e check-out</strong>
+        <span>
+          {`Check-in: ${actualSettings.checkin_hours || '14:00 – 22:00'} · Check-out: ${actualSettings.checkout_hours || 'Entro le 10:00'}`}
+        </span>
+      </div>
+    </div>
+  </>
+)}      {view === 'outside' && <><PageHeading eyebrow="FUORI DALL’ALBERGO" title="Rimini ti aspetta" subtitle="Per muoverti e orientarti durante la tua vacanza." onBack={() => setView('home')} />{hotelPages.find((page: any) => page.page_key === 'outside')?.body && <div className="content-panel mb-4 text-sm leading-relaxed">{hotelPages.find((page: any) => page.page_key === 'outside')?.body}</div>}<div className="service-grid"><button className="service-tile" onClick={callTaxi}><span className="quick-icon"><CarTaxiFront /></span><strong>Chiama un taxi</strong><span>{actualSettings.taxi_number || 'Il numero si può richiedere alla reception.'}</span></button><a className="service-tile" href="tel:112"><span className="quick-icon red"><Phone /></span><strong>Emergenze · 112</strong><span>Numero unico europeo per le emergenze.</span></a><button className="service-tile" onClick={() => onNavigate('messages')}><span className="quick-icon teal"><CircleHelp /></span><strong>Chiedi un consiglio</strong><span>La reception è a disposizione per aiutarti.</span></button></div></>}
       {view === 'info' && <><PageHeading eyebrow="INFORMAZIONI" title="Info utili" subtitle="Le informazioni del tuo soggiorno, sempre con te." onBack={() => setView('home')} /><div className="content-panel info-list"><InfoRow icon={<Wifi size={20} />} title="Wi-Fi" value={actualSettings.wifi_name ? `${actualSettings.wifi_name}${actualSettings.wifi_password ? ` · Password: ${actualSettings.wifi_password}` : ''}` : 'Informazione non ancora configurata'} /><InfoRow icon={<Coffee size={20} />} title="Colazione" value={actualSettings.breakfast_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Utensils size={20} />} title="Pranzo e cena" value={actualSettings.meal_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<CalendarClock size={20} />} title="Check-in" value={actualSettings.checkin_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Clock3 size={20} />} title="Check-out" value={actualSettings.checkout_hours || 'Informazione non ancora configurata'} /><InfoRow icon={<Phone size={20} />} title="Reception" value="Scrivi un messaggio alla reception dall’app." /></div></>}
       {view === 'assistance' && <><PageHeading eyebrow="SIAMO QUI PER TE" title="Richiedi assistenza" subtitle={`La tua richiesta verrà associata alla camera ${guest.roomNumber}.`} onBack={() => setView('home')} />{!guest.id ? <div className="content-panel status-note">Collega la camera per inviare una richiesta.</div> : <form className="content-panel" onSubmit={submitRequest}><h2 className="font-serif text-2xl">Di cosa hai bisogno?</h2><div className="choice-list">{assistanceOptions.map((item) => <button key={item} type="button" className={`choice-button ${selectedRequest === item ? 'selected' : ''}`} onClick={() => setSelectedRequest(item)}>{selectedRequest === item ? <Check size={17} /> : <Plus size={17} />}{item}</button>)}</div>{selectedRequest === 'Altra richiesta' && <div className="form-field"><label className="form-label" htmlFor="request-details">Descrivi la tua richiesta</label><textarea id="request-details" className="form-control min-h-24 resize-y" maxLength={2000} value={requestDetails} onChange={(event) => setRequestDetails(event.target.value)} placeholder="Scrivi qui…" required /></div>}<button disabled={!selectedRequest || busy} className="action-button full mt-4" type="submit"><Send size={16} />{busy ? 'Invio in corso…' : 'Invia richiesta'}</button>{requests.length > 0 && <div className="mt-7"><h3 className="mb-3 font-serif text-xl">Le tue richieste</h3><div className="flex flex-col gap-2">{requests.map((item: any) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3"><div><strong className="text-sm">{item.category}</strong><p className="mt-1 text-xs text-muted-foreground">{fmtDate(item.created_at)}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{item.status}</span></div>)}</div></div>}</form>}</>}
       {view === 'qrs' && <><PageHeading eyebrow="IL TUO ARCHIVIO PERSONALE" title="I miei QR" subtitle="Scansiona un codice e ritrovalo qui, anche dopo il tuo soggiorno." onBack={() => setView('home')} /><div className="mb-4 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={17} /><input className="form-control pl-10" aria-label="Cerca un QR" value={qrSearch} onChange={(event) => setQrSearch(event.target.value)} placeholder="Cerca nel tuo archivio" /></label><button className="action-button turquoise" onClick={() => { setScanError(''); setScannerOpen(true) }}><QrCode size={18} /> Scansiona un QR</button></div>{scannerOpen && <div className="content-panel mb-4"><div className="mb-3 flex items-center justify-between"><strong className="text-sm">Inquadra il codice QR</strong><button aria-label="Chiudi scanner" onClick={() => { setScannerOpen(false); setScanError('') }} className="icon-button size-9"><X size={17} /></button></div><div id="qr-reader" className="qr-scanner" />{scanError && <p className="mt-3 text-sm text-muted-foreground">{scanError}</p>}<p className="mt-3 text-xs text-muted-foreground">I dati letti verranno salvati nell’archivio associato al tuo profilo.</p></div>}{filteredQrs.length === 0 ? <div className="content-panel py-12 text-center"><span className="quick-icon mx-auto mb-4"><QrCode size={22} /></span><h2 className="font-serif text-2xl">{qrSearch ? 'Nessun risultato' : 'Il tuo archivio è vuoto'}</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{qrSearch ? 'Prova un’altra parola chiave.' : 'Quando scansioni un QR, lo ritroverai qui con il titolo, la destinazione e la data.'}</p></div> : <div className="qr-results">{filteredQrs.map((item: any) => <article key={item.id} className="qr-item"><img className="qr-thumb" src={item.image_url} alt={`Codice QR: ${item.title}`} /><div className="min-w-0"><strong className="block truncate text-sm">{item.title}</strong><span className="mt-1 block text-xs text-muted-foreground">{item.description}</span><span className="mt-1 block text-[10px] text-muted-foreground">{fmtDate(item.created_at)}</span><button className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary" onClick={() => openQrContent(item.content)}>Riapri contenuto <ExternalLink size={12} /></button></div><button className="icon-button size-9" aria-label={`Elimina ${item.title}`} onClick={() => void deleteQr(item.id)}><Trash2 size={15} /></button></article>)}</div>}</>}
