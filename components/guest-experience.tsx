@@ -491,7 +491,7 @@ export function GuestExperience() {
       const { error } = await supabase
         .from("qr_scans")
         .insert({
-          guest_id: guest.id,
+          guest_id: toUuidOrNull(guest.id),
           title,
           description,
           content: trimmed,
@@ -756,14 +756,18 @@ export function GuestExperience() {
     setAuthorizedRoom(targetRoom);
     setConsentRoomDraft("");
   };
+  const toUuidOrNull = (val: string | null | undefined) =>
+  val && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val)
+    ? val
+    : null;
   const submitRequest = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!guest || !selectedRequest) return;
     const { error } = await supabase
       .from("assistance_requests")
       .insert({
-        room_id: guest.roomId,
-        guest_id: guest.id,
+        room_id: toUuidOrNull(guest.roomId),
+        guest_id: toUuidOrNull(guest.id),
         category: selectedRequest,
         details: requestDetails.trim(),
       });
